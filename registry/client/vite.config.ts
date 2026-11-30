@@ -33,8 +33,8 @@ export default defineConfig({
             // Every source file counts, also one that no spec imports
             include: ['src/**/*.{ts,tsx}'],
             exclude: ['src/**/*.spec.{ts,tsx}', 'src/setupTests.ts', 'src/testUtils.tsx', 'src/vite-env.d.ts'],
-            // json-summary is what the coverage diff of a pull request reads
-            reporter: ['text', 'html', 'json-summary'],
+            // json-summary and json are what the coverage report of a pull request reads
+            reporter: ['text', 'html', 'json-summary', 'json'],
             thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
         },
     },
