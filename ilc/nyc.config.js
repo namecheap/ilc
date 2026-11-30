@@ -2,7 +2,8 @@ const path = require('path');
 
 module.exports = {
     all: true,
-    reporter: ['html', 'text', 'json-summary'],
+    // json-summary and json are what the coverage report of a pull request reads
+    reporter: ['html', 'text', 'json-summary', 'json'],
     'check-coverage': true,
 
     branches: 0,
