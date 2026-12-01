@@ -352,7 +352,7 @@ jobs:
                   docker run
                   --volume $(pwd)/artifacts/registry-client/coverage:/.coverage
                   namecheap/ilc_tmp:reg_$SHA
-                  sh -c "pnpm -C client lint && pnpm -C client type-check && pnpm -C client test:coverage && cp client/coverage/coverage-summary.json client/coverage/coverage-final.json /.coverage/"
+                  sh -c "cd client && pnpm lint && pnpm type-check && pnpm test:coverage && cp coverage/coverage-summary.json coverage/coverage-final.json /.coverage/"
 
             # The base branch may be from before the admin UI got its unit tests: an empty report
             # makes the coverage diff show every file as new instead of failing
