@@ -4,14 +4,15 @@ module.exports = {
     all: true,
     // json-summary and json are what the coverage report of a pull request reads
     reporter: ['html', 'text', 'json-summary', 'json'],
+    // The totals of the package, also what karma checks for the client: entry points such as
+    // server/index.js stay at 0%, so no per-file check
     'check-coverage': true,
+    'per-file': false,
+    lines: 90,
+    statements: 90,
+    functions: 90,
+    branches: 80,
 
-    branches: 0,
-    lines: 0,
-    functions: 0,
-    statements: 0,
-
-    'per-file': true,
     'report-dir': path.join(__dirname, '.nyc_output', 'coverage'),
     'skip-full': true,
     watermarks: {

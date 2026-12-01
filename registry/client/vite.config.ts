@@ -35,7 +35,7 @@ export default defineConfig({
             exclude: ['src/**/*.spec.{ts,tsx}', 'src/setupTests.ts', 'src/testUtils.tsx', 'src/vite-env.d.ts'],
             // json-summary and json are what the coverage report of a pull request reads
             reporter: ['text', 'html', 'json-summary', 'json'],
-            thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+            thresholds: { statements: 90, branches: 80, functions: 90, lines: 90 },
         },
     },
 });

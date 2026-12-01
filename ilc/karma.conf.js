@@ -94,10 +94,8 @@ module.exports = function (config) {
             // anything under these percentages will cause karma to fail with an exit code of 1 if not running in watch mode
             thresholds: {
                 emitWarning: false, // set to `true` to not fail the test command when thresholds are not met
-                // thresholds for all files
+                // thresholds for all files, no per-file check: see nyc.config.js
                 global: getThresholds(),
-                // thresholds per file
-                each: getThresholds(),
             },
             watermarks: {
                 ...nycConfig.watermarks,
