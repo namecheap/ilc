@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { escapeJsonForScriptTag } from './helpers';
+import { escapeJsonForScriptTag, pluralize } from './helpers';
 
 describe('helpers', () => {
     describe('escapeJsonForScriptTag', () => {
@@ -25,6 +25,12 @@ describe('helpers', () => {
 
         it('leaves a plain string untouched', () => {
             expect(escapeJsonForScriptTag('{"a":1}')).to.equal('{"a":1}');
+        });
+    });
+
+    describe('pluralize', () => {
+        it('keeps the noun as is for one', () => {
+            expect(pluralize(1, 'fragment')).to.equal('1 fragment');
         });
     });
 });

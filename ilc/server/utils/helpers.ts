@@ -47,3 +47,16 @@ export function setErrorData(error: Error, data: Record<string, string | number 
         }
     }
 }
+
+/**
+ * Formats a count with its noun, e.g. "1 fragment", "3 fragments".
+ */
+export function pluralize(count: number, noun: string, plural?: string): string {
+    if (count === 1) {
+        return `${count} ${noun}`;
+    }
+    if (plural) {
+        return `${count} ${plural}`;
+    }
+    return `${count} ${noun}s`;
+}

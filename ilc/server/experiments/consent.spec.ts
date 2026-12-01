@@ -22,6 +22,11 @@ describe('experiments/consent', () => {
         expect(resolveConsent(req('consent=no'), 'x')).to.equal('denied');
     });
 
+    it('is fail-closed (unknown) when the resolver returns nothing', () => {
+        setConsentResolver((() => undefined) as unknown as Parameters<typeof setConsentResolver>[0]);
+        expect(resolveConsent({ headers: {} }, 'performance')).to.equal('unknown');
+    });
+
     it('is fail-closed (unknown) when the resolver throws', () => {
         setConsentResolver(() => {
             throw new Error('consent backend down');
