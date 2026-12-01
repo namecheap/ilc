@@ -57,6 +57,12 @@ describe('App', () => {
         ]);
     });
 
+    it('offers a switch between the light and the dark look', async () => {
+        openApp('/app', 'admin');
+
+        expect(await screen.findByRole('button', { name: 'Toggle light/dark mode' })).toBeInTheDocument();
+    });
+
     it('lets an admin edit a record', async () => {
         openApp('/app/%40portal%2Fnavbar', 'admin');
 

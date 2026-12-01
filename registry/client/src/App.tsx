@@ -34,8 +34,6 @@ export function App() {
             dataProvider={dataProvider}
             title="ILC Registry"
             layout={Layout}
-            // Light only, as the JSON editor and the history diff have no dark look
-            darkTheme={null}
         >
             <CustomRoutes noLayout>
                 <Route path="/oauth/error" element={<OAuthErrorPage />} />

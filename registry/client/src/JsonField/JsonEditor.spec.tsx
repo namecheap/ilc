@@ -1,3 +1,4 @@
+import { createTheme, ThemeProvider } from '@mui/material';
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +9,7 @@ import { JsonEditor } from './JsonEditor';
 const { FakeJsonEditor, editors } = vi.hoisted(() => {
     interface Options {
         mode: string;
+        theme: string;
         onChange: () => void;
     }
 
@@ -64,6 +66,8 @@ const { FakeJsonEditor, editors } = vi.hoisted(() => {
 });
 
 vi.mock('jsoneditor', () => ({ default: FakeJsonEditor }));
+// The theme registers itself in the Ace editor of the real jsoneditor
+vi.mock('ace-builds/src-noconflict/theme-chaos', () => ({}));
 
 describe('JsonEditor', () => {
     beforeEach(() => {
@@ -78,6 +82,25 @@ describe('JsonEditor', () => {
         expect(editors[0].options.mode).toBe('code');
         expect(editors[0].get()).toEqual({ apiUrl: 'https://api.example.com' });
         expect(editors[0].aceEditor?.maxLines).toBe(15);
+    });
+
+    it('builds the editor with the theme of the look of the app, and again when the look changes', () => {
+        const { rerender } = render(
+            <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+                <JsonEditor mode="code" value={{}} />
+            </ThemeProvider>,
+        );
+
+        expect(editors[0].options.theme).toBe('ace/theme/chaos');
+
+        rerender(
+            <ThemeProvider theme={createTheme({ palette: { mode: 'light' } })}>
+                <JsonEditor mode="code" value={{}} />
+            </ThemeProvider>,
+        );
+
+        expect(editors[0].destroyed).toBe(true);
+        expect(editors[1].options.theme).toBe('ace/theme/jsoneditor');
     });
 
     it('shows an empty object when there is no value', () => {

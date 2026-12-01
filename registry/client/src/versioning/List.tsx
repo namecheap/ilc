@@ -1,4 +1,5 @@
 import SettingsBackupRestore from '@mui/icons-material/SettingsBackupRestore';
+import { useTheme } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -55,6 +56,7 @@ function getOperation(record: RaRecord) {
 /** The snapshots of the entity before and after the change */
 function DiffPanel() {
     const record = useRecordContext();
+    const theme = useTheme();
 
     if (!record) {
         return null;
@@ -62,6 +64,7 @@ function DiffPanel() {
 
     return (
         <ReactDiffViewer
+            useDarkTheme={theme.palette.mode === 'dark'}
             oldValue={beautifyJson(record.data || record.data_after)}
             newValue={beautifyJson(record.data_after || record.data)}
             splitView={false}
