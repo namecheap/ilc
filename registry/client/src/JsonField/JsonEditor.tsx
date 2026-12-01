@@ -1,4 +1,4 @@
-import { Box, useTheme, type Theme } from '@mui/material';
+import { Box, GlobalStyles, useTheme, type Theme } from '@mui/material';
 import JSONEditor from 'jsoneditor';
 import 'jsoneditor/dist/jsoneditor.css';
 // Registers itself in the Ace editor that jsoneditor brings, so it has to come after it
@@ -42,6 +42,14 @@ function darkStyles(theme: Theme) {
         // The expand arrows and the search buttons are dark images
         '& .jsoneditor-tree button.jsoneditor-button, & .jsoneditor-search button': { filter: 'invert(1)' },
     });
+}
+
+/**
+ * jsoneditor attaches its sort and transform dialogs to the page, outside the editor, and they are light only.
+ * Inverted, with the hues turned back, they are dark.
+ */
+function darkModalStyles(theme: Theme) {
+    return theme.applyStyles('dark', { '.jsoneditor-modal': { filter: 'invert(0.88) hue-rotate(180deg)' } });
 }
 
 // The editor starts compact and grows with its content once the user edits it
@@ -128,5 +136,10 @@ export function JsonEditor({ mode, value, onChange }: JsonEditorProps) {
         }
     }, [value]);
 
-    return <Box ref={containerRef} sx={darkStyles} />;
+    return (
+        <>
+            <GlobalStyles styles={darkModalStyles} />
+            <Box ref={containerRef} sx={darkStyles} />
+        </>
+    );
 }
