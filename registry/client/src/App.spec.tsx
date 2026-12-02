@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import Cookies from 'js-cookie';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from './App';
 import { stubApi } from './testUtils';
@@ -30,6 +30,8 @@ function openApp(route: string, role?: 'admin' | 'readonly') {
 describe('App', () => {
     afterEach(() => {
         window.location.hash = '';
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
     });
 
     it('asks an anonymous visitor to sign in', async () => {
@@ -61,6 +63,23 @@ describe('App', () => {
         openApp('/app', 'admin');
 
         expect(await screen.findByRole('button', { name: 'Toggle light/dark mode' })).toBeInTheDocument();
+    });
+
+    it('does not report the host of the Registry to the authors of react-admin', async () => {
+        const loaded: string[] = [];
+        class FakeImage {
+            set src(url: string) {
+                loaded.push(url);
+            }
+        }
+        vi.stubGlobal('Image', FakeImage);
+        // react-admin reports only from a production build
+        vi.stubEnv('NODE_ENV', 'production');
+
+        openApp('/app', 'admin');
+
+        expect(await screen.findByRole('menuitem', { name: 'Apps' })).toBeInTheDocument();
+        expect(loaded).toEqual([]);
     });
 
     it('lets an admin edit a record', async () => {

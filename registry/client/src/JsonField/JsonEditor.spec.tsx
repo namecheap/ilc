@@ -6,7 +6,17 @@ import { JsonEditor } from './JsonEditor';
 
 // The real editor is exercised by the specs of the pages. Here a double stands in for it,
 // so that a spec can type as a user does and see what the wrapper asks of the editor
-const { FakeJsonEditor, editors } = vi.hoisted(() => {
+const { FakeJsonEditor, editors, moduleUrls } = vi.hoisted(() => {
+    // The Ace editor of the real jsoneditor is a global
+    const moduleUrls: Record<string, string> = {};
+    vi.stubGlobal('ace', {
+        config: {
+            setModuleUrl(name: string, url: string) {
+                moduleUrls[name] = url;
+            },
+        },
+    });
+
     interface Options {
         mode: string;
         theme: string;
@@ -62,7 +72,7 @@ const { FakeJsonEditor, editors } = vi.hoisted(() => {
 
     const editors: FakeJsonEditor[] = [];
 
-    return { FakeJsonEditor, editors };
+    return { FakeJsonEditor, editors, moduleUrls };
 });
 
 vi.mock('jsoneditor', () => ({ default: FakeJsonEditor }));
@@ -101,6 +111,10 @@ describe('JsonEditor', () => {
 
         expect(editors[0].destroyed).toBe(true);
         expect(editors[1].options.theme).toBe('ace/theme/jsoneditor');
+    });
+
+    it('loads the syntax checker of the code editor as a file of the app, not from a data: URL', () => {
+        expect(moduleUrls['ace/mode/json_worker']).toMatch(/^\/.*worker-json/);
     });
 
     it('shows an empty object when there is no value', () => {

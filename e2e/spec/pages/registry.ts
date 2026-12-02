@@ -24,6 +24,9 @@ export function login(user: { username: string; password: string }) {
 export function open(path: string) {
     I.amOnPage(`${registryUrl}/#/${path}`);
     I.refreshPage();
+    // While a page loads the Puppeteer helper has no element to search in, and it may get one only after the reload
+    // is over. A wait for an XPath locator that starts in between fails at once. This gives it the page to search in.
+    I.switchTo();
 }
 
 /**
@@ -104,9 +107,9 @@ export function fillJsonField(label: string, value: unknown) {
             );
             const editorElement = labelElement
                 ?.closest('[class*="MuiFormControl"]')
-                ?.querySelector<
-                    HTMLElement & { env: { editor: { setValue(value: string, cursor: number): void } } }
-                >('.ace_editor');
+                ?.querySelector<HTMLElement & { env: { editor: { setValue(value: string, cursor: number): void } } }>(
+                    '.ace_editor',
+                );
 
             if (!editorElement) {
                 throw new Error(`JSON field "${label}" not found`);
