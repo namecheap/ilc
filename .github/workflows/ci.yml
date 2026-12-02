@@ -352,7 +352,7 @@ jobs:
                   docker run
                   --volume $(pwd)/artifacts/registry-client/coverage:/.coverage
                   namecheap/ilc_tmp:reg_$SHA
-                  sh -c "cd client && pnpm lint && pnpm type-check && pnpm test:coverage && cp coverage/coverage-summary.json /.coverage/"
+                  sh -c "cd client && pnpm lint && pnpm type-check && pnpm test:coverage && cp coverage/coverage-summary.json coverage/coverage-final.json /.coverage/"
 
             # The base branch may be from before the admin UI got its unit tests: an empty report
             # makes the coverage diff show every file as new instead of failing
@@ -440,71 +440,18 @@ jobs:
               with:
                   # only the coverage artifacts, not the build records docker/build-push-action uploads
                   pattern: '*-artifacts'
-            - name: Create coverage report for ilc/server
-              id: ilc-server-coverage-report
-              uses: namecheap/Coverage-Diff@master
-              with:
-                  fullCoverageDiff: true
-                  autorun: false
-                  postComment: false
-                  oldCodeCoveragePath: ./dest-server-side-tests-artifacts/coverage/coverage-summary.json
-                  newCodeCoveragePath: ./src-server-side-tests-artifacts/coverage/coverage-summary.json
-                  total_delta: 2.55
-            - name: Create coverage report for ilc/client
-              id: ilc-client-coverage-report
-              if: '!cancelled()'
-              uses: namecheap/Coverage-Diff@master
-              with:
-                  fullCoverageDiff: true
-                  autorun: false
-                  postComment: false
-                  oldCodeCoveragePath: ./dest-client-side-tests-artifacts/coverage-summary.json
-                  newCodeCoveragePath: ./src-client-side-tests-artifacts/coverage-summary.json
-                  total_delta: 10
-            - name: Create coverage report for registry
-              id: registry-coverage-report
-              if: '!cancelled()'
-              uses: namecheap/Coverage-Diff@master
-              with:
-                  fullCoverageDiff: true
-                  autorun: false
-                  postComment: false
-                  oldCodeCoveragePath: ./dest-registry-tests-artifacts/coverage/coverage-summary.json
-                  newCodeCoveragePath: ./src-registry-tests-artifacts/coverage/coverage-summary.json
-                  total_delta: 2
-            - name: Create coverage report for registry/client
-              id: registry-client-coverage-report
-              if: '!cancelled()'
-              uses: namecheap/Coverage-Diff@master
-              with:
-                  fullCoverageDiff: true
-                  autorun: false
-                  postComment: false
-                  oldCodeCoveragePath: ./dest-registry-client-tests-artifacts/coverage-summary.json
-                  newCodeCoveragePath: ./src-registry-client-tests-artifacts/coverage-summary.json
-                  total_delta: 2
-            - name: Compose comment
-              if: '!cancelled()'
-              # Reports contain file names from the pull request, so they go through env and not into the script
+            - name: List the files of the pull request
               env:
-                  ILC_SERVER_REPORT: ${{ steps.ilc-server-coverage-report.outputs.report }}
-                  ILC_CLIENT_REPORT: ${{ steps.ilc-client-coverage-report.outputs.report }}
-                  REGISTRY_REPORT: ${{ steps.registry-coverage-report.outputs.report }}
-                  REGISTRY_CLIENT_REPORT: ${{ steps.registry-client-coverage-report.outputs.report }}
+                  GH_TOKEN: ${{ github.token }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | select(.status != "removed") | .filename' > changed-files.txt
+            - name: Compose the coverage report
+              env:
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
               run: |
-                  {
-                      echo "# Coverage Report"
-                      echo "## Ilc/server"
-                      echo "$ILC_SERVER_REPORT"
-                      echo "## Ilc/client"
-                      echo "$ILC_CLIENT_REPORT"
-                      echo "## Registry"
-                      echo "$REGISTRY_REPORT"
-                      echo "## Registry/client"
-                      echo "$REGISTRY_CLIENT_REPORT"
-                  } > report.md
+                  node .github/scripts/pr-coverage-report.mjs changed-files.txt report.md
+                  cat report.md >> "$GITHUB_STEP_SUMMARY"
             - name: Add Coverage PR Comment
-              if: '!cancelled()'
               uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
               with:
                   recreate: true

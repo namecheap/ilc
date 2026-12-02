@@ -169,7 +169,9 @@ describe('OAuth login', () => {
             expect(row.sess.passport.user).to.deep.equal({ authEntityId: 1, identifier: 'root', role: 'admin' });
             expect(row.sess.scopes).to.deep.equal(['override:sign']);
             expect(row.sess.client).to.equal(OAUTH_CLI_CLIENT_ID);
-            expect(row.sess.cookie).to.include({ originalMaxAge: 8 * 60 * 60 * 1000, httpOnly: true, path: '/' });
+            expect(row.sess.cookie).to.include({ httpOnly: true, path: '/' });
+            // express-session derives it from the expiry at save time, so it can come out a millisecond short
+            expect(row.sess.cookie.originalMaxAge).to.be.closeTo(8 * 60 * 60 * 1000, 1000);
             expect(Date.parse(row.sess.absoluteExpiresAt)).to.be.closeTo(Date.now() + 8 * 60 * 60 * 1000, 5000);
 
             const bearer = `Bearer ${token}`;

@@ -1,7 +1,25 @@
 {
     "all": true,
-    "reporter": ["html", "text", "json-summary"],
+    "reporter": ["html", "text", "json-summary", "json"],
     "reports-dir": ".nyc_output/coverage",
     "temp-directory": "node_modules/.cache/c8",
-    "exclude": ["**/*.spec.ts", "**/*.d.ts", "config", "build", "node_modules", "client", "tests"]
+    "exclude": [
+        "**/*.spec.ts",
+        "**/*.d.ts",
+        "config",
+        "build",
+        "node_modules",
+        "client",
+        "tests",
+        "lde",
+        "server/index.ts",
+        "server/preload.ts",
+        "server/server.ts",
+        "server/runnerAssetsDiscovery.ts"
+    ],
+    "check-coverage": true,
+    "lines": 90,
+    "statements": 90,
+    "functions": 90,
+    "branches": 80
 }
