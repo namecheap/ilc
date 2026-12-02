@@ -1,7 +1,7 @@
 import config from 'config';
 import express, { Application } from 'express';
-import serveStatic from 'serve-static';
 
+import { serveAdminUi } from './adminUi';
 import { type AuthMiddlewares, OPENID_CALLBACK_URL, useAuth } from './auth';
 import { parseSessionMaxAgeSeconds } from './auth/session/sessionConfig';
 import errorHandler from './errorHandler';
@@ -53,7 +53,7 @@ export default async (db: Knex, withAuth: boolean = true, options: ServicesOptio
 
     app.get(healthCheckUrl, ping);
 
-    app.use('/', serveStatic('client/dist'));
+    app.use('/', serveAdminUi());
 
     // Without auth every request passes through as anonymous
     let auth: AuthMiddlewares = { authenticate: [], authorize: [], all: [(req, res, next) => next()] };

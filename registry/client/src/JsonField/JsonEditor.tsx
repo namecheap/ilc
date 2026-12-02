@@ -3,7 +3,15 @@ import JSONEditor from 'jsoneditor';
 import 'jsoneditor/dist/jsoneditor.css';
 // Registers itself in the Ace editor that jsoneditor brings, so it has to come after it
 import 'ace-builds/src-noconflict/theme-chaos';
+import jsonWorkerUrl from 'ace-builds/src-noconflict/worker-json?url';
 import { useEffect, useRef } from 'react';
+
+// The Ace editor that jsoneditor brings; it is a global
+declare const ace: typeof import('ace-builds');
+
+// jsoneditor carries the syntax checker of Ace as a data: URL, which the content security policy of the admin UI
+// does not let run as a script. The same checker is loaded as a file of the app instead.
+ace.config.setModuleUrl('ace/mode/json_worker', jsonWorkerUrl);
 
 // jsoneditor ships only a light theme for its code editor
 const LIGHT_CODE_THEME = 'ace/theme/jsoneditor';
