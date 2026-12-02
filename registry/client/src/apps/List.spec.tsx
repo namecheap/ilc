@@ -57,6 +57,17 @@ describe('AppList', () => {
         await waitFor(() => expect(requests.map(filterOf)).toContainEqual({ domainId: 'null' }));
     });
 
+    it('explains on hover what the domain filter matches', async () => {
+        stubApps();
+        renderResource('app', apps, '/app');
+
+        await userEvent.hover(await screen.findByRole('combobox', { name: 'Domain' }));
+
+        expect(await screen.findByRole('tooltip')).toHaveTextContent(
+            'Apps that enforce the domain or are used in a slot of its routes',
+        );
+    });
+
     it('has no domain filter without router domains', async () => {
         stubApps([]);
         renderResource('app', apps, '/app');

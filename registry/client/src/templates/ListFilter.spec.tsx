@@ -14,7 +14,14 @@ describe('templates list filters', () => {
         ];
 
         expect(getListFilters(routerDomains)).toMatchObject([
-            { props: { source: 'domainId', choices: routerDomains, optionText: 'domainName' } },
+            {
+                props: {
+                    source: 'domainId',
+                    choices: routerDomains,
+                    optionText: 'domainName',
+                    hint: 'Templates used by the routes of the domain or as its 500 page',
+                },
+            },
         ]);
     });
 });

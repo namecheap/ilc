@@ -16,7 +16,14 @@ describe('apps list filters', () => {
         expect(getListFilters(routerDomains)).toMatchObject([
             { props: { source: 'q' } },
             { props: { source: 'kind' } },
-            { props: { source: 'domainId', choices: routerDomains, optionText: 'domainName' } },
+            {
+                props: {
+                    source: 'domainId',
+                    choices: routerDomains,
+                    optionText: 'domainName',
+                    hint: 'Apps that enforce the domain or are used in a slot of its routes',
+                },
+            },
         ]);
     });
 });
