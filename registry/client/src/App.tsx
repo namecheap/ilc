@@ -34,6 +34,8 @@ export function App() {
             dataProvider={dataProvider}
             title="ILC Registry"
             layout={Layout}
+            // react-admin would report the host name of the Registry to its authors on every page load
+            disableTelemetry
         >
             <CustomRoutes noLayout>
                 <Route path="/oauth/error" element={<OAuthErrorPage />} />
