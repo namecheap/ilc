@@ -20,6 +20,7 @@ export default {
     auth: {
         sessionSecret: 'AUTH_SESSION_SECRET',
         cookieSecure: 'AUTH_COOKIE_SECURE',
+        sessionMaxAge: 'AUTH_SESSION_MAX_AGE',
     },
     healthCheck: {
         url: 'ILC_REGISTRY_HEALTH_CHECK_URL',

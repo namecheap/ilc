@@ -80,3 +80,9 @@ $ npm run test:postgres
 ## Secure session on production
 
 To set the session cookie as secure, set the environment variable AUTH_COOKIE_SECURE=true. Note that you will need to use an HTTPS forward proxy to access the registry admin panel.
+
+## Session lifetime
+
+A logged in user stays logged in for 7 days after their last request to the registry. Set the environment variable AUTH_SESSION_MAX_AGE to a number of seconds to change it. With AUTH_SESSION_MAX_AGE=0 the session ends when the browser is closed, or a day after login.
+
+The role of a user is read at login, so a change of the role or a removed auth entity takes effect when the session ends.

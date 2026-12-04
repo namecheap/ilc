@@ -10,11 +10,17 @@ Currently, Registry supports authentication only. All authenticated entities wil
 
 The following authentication providers are supported:
 
-- **OpenID Connect**. Turned **off** by default.
-- **Locally configured login/password**. Default credentials: `root` / `pwd`.
-- **Locally configured Bearer token** for API machine-to-machine access. Default credentials: `Bearer cm9vdF9hcGlfdG9rZW4=:dG9rZW5fc2VjcmV0` or `Bearer root_api_token:token_secret` after base64 decoding.
+-   **OpenID Connect**. Turned **off** by default.
+-   **Locally configured login/password**. Default credentials: `root` / `pwd`.
+-   **Locally configured Bearer token** for API machine-to-machine access. Default credentials: `Bearer cm9vdF9hcGlfdG9rZW4=:dG9rZW5fc2VjcmV0` or `Bearer root_api_token:token_secret` after base64 decoding.
 
 You can change default credentials via Registry UI, in the `Auth entities` page, or via API.
+
+### Session lifetime
+
+A user logged in to the Registry UI stays logged in for 7 days after their last request. To change it, set the `AUTH_SESSION_MAX_AGE` environment variable of the Registry to a number of seconds. With `AUTH_SESSION_MAX_AGE=0` the session ends when the browser is closed, or a day after login.
+
+The role of a user is read at login, so a changed role or a removed auth entity takes effect when the session ends.
 
 ### OpenID Configuration
 
@@ -56,9 +62,9 @@ links to the JS/CSS bundles in the Registry after each deployment.
 
 To do this, there are the following options (at least):
 
-- Manually via UI (_not recommended_)
-- Using Registry API (see [API](#api) section above)
-- **Using App Assets discovery mechanism**
+-   Manually via UI (_not recommended_)
+-   Using Registry API (see [API](#api) section above)
+-   **Using App Assets discovery mechanism**
 
 When registering micro frontend in the ILC Registry, it is possible to set a file for the "Assets discovery url" that will be periodically fetched
 by the Registry. The idea is that this file will contain actual references to JS/CSS bundles and be updated on CDN **right after** every deployment.
@@ -214,9 +220,9 @@ Headers are matched case-insensitively. Headers present in the list but absent f
 
 **Built-in headers always forwarded to fragments** (regardless of `fragmentProxyHeaders`):
 
-- `authorization`, `accept-language`, `referer`, `user-agent`, `cookie`
-- `x-request-uri`, `x-request-host`, `x-request-intl`
-- Any header whose name starts with `x-forwarded-`
+-   `authorization`, `accept-language`, `referer`, `user-agent`, `cookie`
+-   `x-request-uri`, `x-request-host`, `x-request-intl`
+-   Any header whose name starts with `x-forwarded-`
 
 ### `templateProxyHeaders`
 

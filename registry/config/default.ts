@@ -28,6 +28,9 @@ module.exports = {
     auth: {
         sessionSecret: 'zaM7%#BjyZZ3A5zV@Mpt',
         cookieSecure: false,
+        // Seconds without any request after which a logged in user has to log in again.
+        // 0 ends the session when the browser is closed, or a day after login.
+        sessionMaxAge: 7 * 24 * 60 * 60,
     },
     http: {
         requestLimit: '1mb',

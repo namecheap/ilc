@@ -14,6 +14,16 @@ import { getLogger } from './util/logger';
 import { OpenIdService } from './auth/services/OpenIdService';
 import { unless } from './middleware/unless';
 
+function getSessionMaxAgeMs(): number {
+    // An environment variable gives a string
+    const seconds = Number(config.get('auth.sessionMaxAge'));
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        throw new Error('Invalid auth.sessionMaxAge value in config. It must be a number of seconds, 0 or greater.');
+    }
+
+    return seconds * 1000;
+}
+
 export default async (withAuth: boolean = true): Promise<Application> => {
     loadPlugins();
     logConnectionString();
@@ -49,6 +59,7 @@ export default async (withAuth: boolean = true): Promise<Application> => {
                     secret: config.get('auth.sessionSecret'),
                     cookie: { httpOnly: true, secure: config.get('auth.cookieSecure') },
                 },
+                sessionMaxAgeMs: getSessionMaxAgeMs(),
             },
             getLogger(),
         );

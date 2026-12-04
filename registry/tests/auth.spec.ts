@@ -26,7 +26,7 @@ const generateResp403 = (username: string) => ({
     message: `Access denied. "${username}" has "readonly" access.`,
 });
 
-const getApp = async () => {
+const getApp = async (sessionMaxAgeMs?: number) => {
     loadPlugins();
     const app = express();
     app.use(unless(OPENID_CALLBACK_URL, express.json()));
@@ -37,6 +37,7 @@ const getApp = async () => {
             new OpenIdService(settingsService),
             {
                 session: { secret: 'testSecret' },
+                sessionMaxAgeMs,
             },
             getLogger(),
         ),
@@ -178,6 +179,94 @@ describe('Authentication / Authorization', () => {
 
             await agent.get('/auth/logout').expect(302).expect('Location', '/');
             await agent.get('/protected').expect(401);
+        });
+    });
+
+    describe('Session lifetime', () => {
+        const sessionMaxAgeMs = 60 * 60 * 1000;
+        const login = (agent: Agent) =>
+            agent
+                .post('/auth/local')
+                .set('Content-Type', 'application/json')
+                .send({ username: 'root', password: 'pwd' });
+        const getSessionExpiration = async (): Promise<number> => {
+            const row = await db('sessions').orderBy('expired', 'desc').first('expired');
+            return new Date(row.expired).getTime();
+        };
+
+        beforeEach(async () => {
+            await db('sessions').delete();
+        });
+
+        it('should give session cookies that end with the browser session when max age is not set', async () => {
+            const agent = supertestAgent(await getApp());
+
+            const res = await login(agent).expect(200);
+
+            const cookies = res.get('Set-Cookie')!;
+            expect(cookies).to.have.lengthOf(2);
+            cookies.forEach((cookie) => expect(cookie).to.not.match(/Expires=|Max-Age=/));
+
+            const protectedRes = await agent.get('/protected').expect(200, 'ok');
+            expect(protectedRes.get('Set-Cookie')).to.equal(undefined);
+        });
+
+        it('should set max age on the session and the user info cookies at login', async () => {
+            const agent = supertestAgent(await getApp(sessionMaxAgeMs));
+
+            await login(agent)
+                .expect(200)
+                .expect('set-cookie', /connect\.sid=[^;]+; Path=\/; Expires=[^;]+; HttpOnly/)
+                .expect('set-cookie', /ilcUserInfo=[^;]+; Max-Age=3600; Path=\/; Expires=/);
+        });
+
+        it('should prolong the session and both cookies on every request of a logged in user', async () => {
+            const clock = sinon.useFakeTimers({ now: Date.now(), toFake: ['Date'] });
+            const agent = supertestAgent(await getApp(sessionMaxAgeMs));
+            await login(agent).expect(200);
+            const expirationAtLogin = await getSessionExpiration();
+
+            clock.tick(sessionMaxAgeMs / 2);
+            await agent
+                .get('/protected')
+                .expect(200, 'ok')
+                .expect('set-cookie', /connect\.sid=[^;]+; Path=\/; Expires=[^;]+; HttpOnly/)
+                .expect('set-cookie', /ilcUserInfo=[^;]+; Max-Age=3600; Path=\/; Expires=/);
+            expect(await getSessionExpiration()).to.equal(expirationAtLogin + sessionMaxAgeMs / 2);
+
+            // More than max age since login, less than max age since the last request
+            clock.tick(sessionMaxAgeMs * 0.75);
+            await agent.get('/protected').expect(200, 'ok');
+        });
+
+        it('should end the session after max age without requests', async () => {
+            const clock = sinon.useFakeTimers({ now: Date.now(), toFake: ['Date'] });
+            const agent = supertestAgent(await getApp(sessionMaxAgeMs));
+            await login(agent).expect(200);
+
+            clock.tick(sessionMaxAgeMs + 1000);
+
+            const res = await agent.get('/protected').expect(401);
+            expect(res.get('Set-Cookie')).to.equal(undefined);
+        });
+
+        it('should not give cookies to requests that are not logged in', async () => {
+            const request = supertest(await getApp(sessionMaxAgeMs));
+
+            const res = await request.get('/protected').expect(401);
+
+            expect(res.get('Set-Cookie')).to.equal(undefined);
+        });
+
+        it('should clear the user info cookie on logout', async () => {
+            const agent = supertestAgent(await getApp(sessionMaxAgeMs));
+            await login(agent).expect(200);
+
+            const res = await agent.get('/auth/logout').expect(302);
+
+            expect(res.get('Set-Cookie')).to.include('ilcUserInfo=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+            const protectedRes = await agent.get('/protected').expect(401);
+            (protectedRes.get('Set-Cookie') ?? []).forEach((cookie) => expect(cookie).to.not.match(/^ilcUserInfo=/));
         });
     });
 

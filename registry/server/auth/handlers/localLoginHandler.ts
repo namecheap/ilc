@@ -1,8 +1,9 @@
 import { RequestHandler } from 'express';
+import { setUserInfoCookie } from '../userInfoCookie';
 
-export function localLoginHandlerFactory(): RequestHandler {
+export function localLoginHandlerFactory(sessionMaxAgeMs?: number): RequestHandler {
     return function (req, res) {
-        res.cookie('ilcUserInfo', JSON.stringify(req.user));
+        setUserInfoCookie(res, req.user, sessionMaxAgeMs);
         res.sendStatus(200);
     };
 }

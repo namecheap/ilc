@@ -2,8 +2,9 @@ import { type RequestHandler } from 'express';
 import { type Logger } from 'ilc-plugins-sdk';
 import passport from 'passport';
 import { AuthProviders } from '../../authEntities/interfaces';
+import { setUserInfoCookie } from '../userInfoCookie';
 
-export function openIdAuthCallbackHandlerFactory(logger: Logger): RequestHandler {
+export function openIdAuthCallbackHandlerFactory(logger: Logger, sessionMaxAgeMs?: number): RequestHandler {
     return function openIdAuthCallbackHandler(req, res, next) {
         passport.authenticate(
             AuthProviders.OpenID,
@@ -24,7 +25,7 @@ export function openIdAuthCallbackHandlerFactory(logger: Logger): RequestHandler
                         return next(err);
                     }
 
-                    res.cookie('ilcUserInfo', JSON.stringify(user));
+                    setUserInfoCookie(res, user, sessionMaxAgeMs);
                     return res.redirect('/');
                 });
             },

@@ -18,9 +18,16 @@ import { authService } from './services/AuthService';
 import { OpenIdService } from './services/OpenIdService';
 import { bearerStrategyFactory } from './strategies/bearer';
 import { localStrategyFactory } from './strategies/local';
+import { refreshUserInfoCookieMiddlewareFactory } from './userInfoCookie';
 
 type SetupAuthOptions = {
     session?: session.SessionOptions;
+    /**
+     * How long a session lives without any request, in milliseconds. Every request of a logged in user
+     * starts the countdown again. When it is not set, the session ends when the browser is closed,
+     * or a day after login.
+     */
+    sessionMaxAgeMs?: number;
 };
 
 export const OPENID_CALLBACK_URL = '/auth/openid/return';
@@ -44,6 +51,12 @@ export async function useAuth(
         },
         config.session,
     );
+
+    const { sessionMaxAgeMs } = config;
+    if (sessionMaxAgeMs) {
+        sessionConfig.rolling = true;
+        sessionConfig.cookie = { ...sessionConfig.cookie, maxAge: sessionMaxAgeMs };
+    }
 
     if (app.get('env') === 'production') {
         app.set('trust proxy', 1); // trust first proxy
@@ -78,7 +91,7 @@ export async function useAuth(
 
     const openidReturnHandlers: RequestHandler[] = [
         initializeOpenIdMiddleware,
-        openIdAuthCallbackHandlerFactory(logger),
+        openIdAuthCallbackHandlerFactory(logger, sessionMaxAgeMs),
     ];
     // The OpenID provider has redirected the user back to the application.
     // Finish the authentication process by verifying the assertion.  If valid,
@@ -87,11 +100,16 @@ export async function useAuth(
     app.post(OPENID_CALLBACK_URL, openidReturnHandlers); //response_mode: 'form_post' flow
 
     // Accept passed username/password pair & perform an attempt to authenticate against local DB
-    app.post('/auth/local', passport.authenticate(AuthProviders.Local), localLoginHandlerFactory());
+    app.post('/auth/local', passport.authenticate(AuthProviders.Local), localLoginHandlerFactory(sessionMaxAgeMs));
 
     app.get('/auth/logout', logoutHandlerFactory());
 
     app.get('/auth/available-methods', availableMethodsHandlerFactory(openIdService));
+
+    // Registered after the login and logout routes: they set and clear the cookie on their own
+    if (sessionMaxAgeMs) {
+        app.use(refreshUserInfoCookieMiddlewareFactory(sessionMaxAgeMs));
+    }
 
     return [bearerAuthenticationMiddlewareFactory(), rolesMiddlewareFactory()];
 }
