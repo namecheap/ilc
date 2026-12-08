@@ -24,6 +24,9 @@ export function login(user: { username: string; password: string }) {
 export function open(path: string) {
     I.amOnPage(`${registryUrl}/#/${path}`);
     I.refreshPage();
+    // While a page loads the Puppeteer helper has no element to search in, and it may get one only after the reload
+    // is over. A wait for an XPath locator that starts in between fails at once. This gives it the page to search in.
+    I.switchTo();
 }
 
 /**
@@ -64,12 +67,14 @@ export function seeNotification(text: string) {
 }
 
 export function openTab(name: string) {
+    // Once the page is scrolled, e.g. to the Save button, the app bar covers the tabs of a long form
+    I.scrollPageToTop();
     I.click(name, tabs);
 }
 
 /**
  * Picks an option of a Material UI select, which renders a button and a popup list instead of a <select>.
- * React Admin gives the button the id of the field source.
+ * The admin UI gives the button the id of the field source.
  */
 export function selectOption(source: string, option: string) {
     I.click(`#${source}`);
@@ -102,9 +107,9 @@ export function fillJsonField(label: string, value: unknown) {
             );
             const editorElement = labelElement
                 ?.closest('[class*="MuiFormControl"]')
-                ?.querySelector<
-                    HTMLElement & { env: { editor: { setValue(value: string, cursor: number): void } } }
-                >('.ace_editor');
+                ?.querySelector<HTMLElement & { env: { editor: { setValue(value: string, cursor: number): void } } }>(
+                    '.ace_editor',
+                );
 
             if (!editorElement) {
                 throw new Error(`JSON field "${label}" not found`);
