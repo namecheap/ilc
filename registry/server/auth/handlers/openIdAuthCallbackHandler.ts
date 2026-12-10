@@ -2,6 +2,7 @@ import { type RequestHandler } from 'express';
 import { type Logger } from 'ilc-plugins-sdk';
 import passport from 'passport';
 import { AuthProviders } from '../../authEntities/interfaces';
+import { setUserInfoCookie } from './setUserInfoCookie';
 import { OAUTH_AUTHORIZE_URL } from '../oauth/routes/authorize';
 
 export function openIdAuthCallbackHandlerFactory(logger: Logger): RequestHandler {
@@ -27,7 +28,7 @@ export function openIdAuthCallbackHandlerFactory(logger: Logger): RequestHandler
                         return next(err);
                     }
 
-                    res.cookie('ilcUserInfo', JSON.stringify(user));
+                    setUserInfoCookie(req, res, user);
                     if (oauthRequest) {
                         req.session.oauthRequest = oauthRequest;
                         return res.redirect(OAUTH_AUTHORIZE_URL);
