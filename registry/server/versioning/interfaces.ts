@@ -1,6 +1,8 @@
 import { type Knex } from 'knex';
 import { z } from 'zod';
 
+import { rangeQuerySchema } from '../common/validation/schemas';
+
 export enum EntityTypes {
     apps = 'apps',
     routes = 'routes',
@@ -61,7 +63,7 @@ export const versionsFiltersSchema = z.object({
 });
 
 export const versionsListQuerySchema = z.object({
-    range: z.string().optional(),
+    range: rangeQuerySchema,
 });
 
 export type VersionsFilters = z.output<typeof versionsFiltersSchema>;

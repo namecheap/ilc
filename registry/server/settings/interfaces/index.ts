@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { numeric } from '../../common/validation/schemas';
+import { numeric, rangeQuerySchema } from '../../common/validation/schemas';
 import { cspSchema } from './cspSchema';
 
 export enum SettingKeys {
@@ -128,7 +128,7 @@ export const settingQuerySchema = z.object({
 });
 
 export const settingsListQuerySchema = z.object({
-    range: z.string().optional(),
+    range: rangeQuerySchema,
 });
 
 /** Loose on purpose: unknown filters are ignored and values are coerced, as before */

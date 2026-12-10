@@ -2,7 +2,7 @@ import { isDomainValid } from '@hapi/address';
 import { z } from 'zod';
 
 import type { JSONObject } from '../../util/json';
-import { jsonObjectSchema, versionIdSchema } from '../../common/validation/schemas';
+import { jsonObjectSchema, rangeQuerySchema, versionIdSchema } from '../../common/validation/schemas';
 import { templateNameSchema } from '../../templates/interfaces';
 
 export interface RouterDomainsRow {
@@ -22,7 +22,7 @@ export const routerDomainsParamsSchema = z.strictObject({
 });
 
 export const routerDomainsListQuerySchema = z.object({
-    range: z.string().optional(),
+    range: rangeQuerySchema,
 });
 
 const localDomainPattern = /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/;

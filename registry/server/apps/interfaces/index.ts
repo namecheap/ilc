@@ -3,7 +3,14 @@ import { z } from 'zod';
 import { domainAliasSchema } from '../../routerDomains/interfaces';
 
 import type { JSONObject } from '../../util/json';
-import { jsonObjectSchema, nullAsMissing, numeric, urlSchema, versionIdSchema } from '../../common/validation/schemas';
+import {
+    jsonObjectSchema,
+    nullAsMissing,
+    numeric,
+    rangeQuerySchema,
+    urlSchema,
+    versionIdSchema,
+} from '../../common/validation/schemas';
 
 export const appKinds = ['primary', 'essential', 'regular', 'wrapper'] as const;
 
@@ -35,7 +42,7 @@ export const appParamsSchema = z.strictObject({
 });
 
 export const appsListQuerySchema = z.object({
-    range: z.string().optional(),
+    range: rangeQuerySchema,
 });
 
 export const appsFiltersSchema = z.strictObject({

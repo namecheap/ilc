@@ -37,3 +37,30 @@ export function booleanish<T extends z.ZodType>(schema: T) {
         return normalized === 'true' ? true : normalized === 'false' ? false : value;
     }, schema);
 }
+
+function isPosition(value: unknown): boolean {
+    return typeof value === 'number'
+        ? Number.isInteger(value) && value >= 0
+        : typeof value === 'string' && /^\d+$/.test(value);
+}
+
+function isRange(value: string): boolean {
+    let range: unknown;
+    try {
+        range = JSON.parse(value);
+    } catch {
+        return false;
+    }
+    return (
+        Array.isArray(range) && range.length === 2 && range.every(isPosition) && Number(range[1]) >= Number(range[0])
+    );
+}
+
+/**
+ * The `range` query parameter of a list: the first and the last position of the page as JSON, e.g. "[0,24]".
+ * It stays a string, the `range()` query builder of `db/range.ts` reads it.
+ */
+export const rangeQuerySchema = z
+    .string()
+    .refine(isRange, { error: 'Expected the first and the last position as a JSON array, e.g. [0,24]' })
+    .optional();
