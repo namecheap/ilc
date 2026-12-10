@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express';
 import passport from 'passport';
 import { AuthProviders } from '../../authEntities/interfaces';
+import { setUserInfoCookie } from './setUserInfoCookie';
 
 export function localLoginHandlerFactory(): RequestHandler {
     return function (req, res, next) {
@@ -22,7 +23,7 @@ export function localLoginHandlerFactory(): RequestHandler {
                 if (oauthRequest) {
                     req.session.oauthRequest = oauthRequest;
                 }
-                res.cookie('ilcUserInfo', JSON.stringify(user));
+                setUserInfoCookie(req, res, user);
                 res.sendStatus(200);
             });
         })(req, res, next);
