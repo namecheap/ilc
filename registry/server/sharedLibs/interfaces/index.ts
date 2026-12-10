@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nullAsMissing, urlSchema, versionIdSchema } from '../../common/validation/schemas';
+import { nullAsMissing, rangeQuerySchema, urlSchema, versionIdSchema } from '../../common/validation/schemas';
 
 export interface SharedLibRow {
     name: string;
@@ -17,7 +17,7 @@ export const sharedLibParamsSchema = z.strictObject({
 });
 
 export const sharedLibsListQuerySchema = z.object({
-    range: z.string().optional(),
+    range: rangeQuerySchema,
 });
 
 export const sharedLibsFiltersSchema = z.strictObject({

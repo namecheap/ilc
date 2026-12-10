@@ -3,7 +3,14 @@ import { z } from 'zod';
 import { domainAliasSchema } from '../../routerDomains/interfaces';
 
 import type { JSONObject } from '../../util/json';
-import { booleanish, jsonObjectSchema, nullAsMissing, numeric, versionIdSchema } from '../../common/validation/schemas';
+import {
+    booleanish,
+    jsonObjectSchema,
+    nullAsMissing,
+    numeric,
+    rangeQuerySchema,
+    versionIdSchema,
+} from '../../common/validation/schemas';
 import { templateNameSchema } from '../../templates/interfaces';
 import type { VersionedRecord } from '../../versioning/interfaces';
 
@@ -51,7 +58,7 @@ export const appRouteParamsSchema = z.strictObject({
 });
 
 export const appRoutesListQuerySchema = z.object({
-    range: z.string().optional(),
+    range: rangeQuerySchema,
 });
 
 /** Unknown filter keys are ignored, as before */
