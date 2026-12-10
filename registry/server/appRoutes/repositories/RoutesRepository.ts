@@ -86,8 +86,8 @@ export class RoutesRepository {
         return new Map(apps.map((app) => [app.name, app.kind]));
     }
 
-    async getNextOrderPos(domainId: number | null, trx: Knex.Transaction): Promise<number> {
-        const [{ max }] = await trx(Tables.Routes)
+    async getNextOrderPos(domainId: number | null, trx?: Knex.Transaction): Promise<number> {
+        const [{ max }] = await (trx ?? this.db)(Tables.Routes)
             .max<{ max: number | null }[]>('orderPos')
             .where({ domainId })
             .whereNotNull('orderPos');
