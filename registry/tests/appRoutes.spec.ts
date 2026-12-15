@@ -867,12 +867,65 @@ describe(`Tests ${example.url}`, () => {
                 response = await req
                     .put(example.url + routeId1)
                     .send({ ...example.correct, orderPos: 200000 })
-                    .expect(500);
+                    .expect(422);
 
-                expect(response.text).to.include('Internal server error occurred.');
+                expect(response.text).to.equal(
+                    'Order position 200000 is already taken by another route. Order positions are unique among the ' +
+                        'routes without a domain. Set a free "orderPos" for this route, for example 200010, which ' +
+                        'places it last.',
+                );
             } finally {
                 routeId1 && (await ensureDeleted(req, example.url + routeId1));
                 routeId2 && (await ensureDeleted(req, example.url + routeId2));
+            }
+        });
+
+        it('should explain how to remove the domain of a record when its orderPos is taken without a domain', async () => {
+            let domainId, routeId1, routeId2;
+
+            try {
+                domainId = await createRouterDomain(example.routerDomain);
+
+                let response = await req
+                    .post(example.url)
+                    .send({ ...example.correct, orderPos: 100000 })
+                    .expect(200);
+                routeId1 = response.body.id;
+
+                response = await req
+                    .post(example.url)
+                    .send({ ...example.correct, route: '/someDiffRoute', orderPos: 100000, domainId })
+                    .expect(200);
+                routeId2 = response.body.id;
+
+                // The admin UI sends the position it has read together with the domain that was reset
+                response = await req
+                    .put(example.url + routeId2)
+                    .send({ ...example.correct, route: '/someDiffRoute', orderPos: 100000, domainId: null })
+                    .expect(422);
+
+                expect(response.text).to.include('Order position 100000 is already taken by another route.');
+                expect(response.text).to.include('unique among the routes without a domain');
+
+                // Without a position the route keeps the one it has
+                response = await req
+                    .put(example.url + routeId2)
+                    .send({ ...omit(example.correct, ['orderPos']), route: '/someDiffRoute', domainId: null })
+                    .expect(422);
+
+                expect(response.text).to.include('The order position of the route is already taken by another route.');
+
+                response = await req
+                    .put(example.url + routeId2)
+                    .send({ ...example.correct, route: '/someDiffRoute', orderPos: 100010, domainId: null })
+                    .expect(200);
+
+                expect(response.body.orderPos).to.equal(100010);
+                expect(response.body.domainId).to.equal(undefined);
+            } finally {
+                routeId1 && (await ensureDeleted(req, example.url + routeId1));
+                routeId2 && (await ensureDeleted(req, example.url + routeId2));
+                domainId && (await ensureDeleted(req, example.routerDomain.url + domainId));
             }
         });
 

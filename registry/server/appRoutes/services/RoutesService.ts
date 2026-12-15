@@ -83,13 +83,22 @@ export class RoutesService {
         const domainId = await this.resolveDomainId(appRoute);
         const record = toUpdateRecord(appRoute, domainId);
 
-        await this.versioning.withVersion(user, { type: EntityTypes.routes, id: appRouteId }, async (trx) => {
-            const count = await this.repository.update(appRouteId, record, trx);
-            if (!count) {
-                throw new NotFoundError();
+        try {
+            await this.versioning.withVersion(user, { type: EntityTypes.routes, id: appRouteId }, async (trx) => {
+                const count = await this.repository.update(appRouteId, record, trx);
+                if (!count) {
+                    throw new NotFoundError();
+                }
+                await this.repository.replaceSlots(appRouteId, toSlotRecords(appRoute.slots, appRouteId), trx);
+            });
+        } catch (error) {
+            if (this.isOrderPosError(error)) {
+                throw new UnprocessableContent({
+                    message: await this.describeTakenOrderPos(record.orderPos, domainId),
+                });
             }
-            await this.repository.replaceSlots(appRouteId, toSlotRecords(appRoute.slots, appRouteId), trx);
-        });
+            throw error;
+        }
     }
 
     async delete(appRouteId: number, user: User | undefined): Promise<void> {
@@ -163,6 +172,22 @@ export class RoutesService {
 
     public isOrderPosError(error: unknown) {
         return isUniqueConstraintError(error, 'routes_orderpos_and_domainIdIdxble_unique');
+    }
+
+    /**
+     * A route keeps its order position when only its domain changes, and positions are numbered per domain, so the
+     * position is often taken in the new domain. The message says so and names a position that is free.
+     */
+    private async describeTakenOrderPos(orderPos: number | null | undefined, domainId: number | null) {
+        const position =
+            typeof orderPos === 'number' ? `Order position ${orderPos}` : 'The order position of the route';
+        const routes = domainId === null ? 'routes without a domain' : `routes of the domain with id ${domainId}`;
+        const freeOrderPos = await this.repository.getNextOrderPos(domainId);
+
+        return (
+            `${position} is already taken by another route. Order positions are unique among the ${routes}. ` +
+            `Set a free "orderPos" for this route, for example ${freeOrderPos}, which places it last.`
+        );
     }
 
     /** Slot apps must exist and must not be wrappers */
