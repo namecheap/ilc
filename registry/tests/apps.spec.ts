@@ -195,6 +195,47 @@ describe(`Tests ${example.url}`, () => {
             }
         });
 
+        it('should create a record with a name of 100 characters', async () => {
+            const name = '@portal/' + 'a'.repeat(92);
+            const url = example.url + encodeURIComponent(name);
+            try {
+                const response = await req
+                    .post(example.url)
+                    .send({ ...example.correct, name })
+                    .expect(200);
+                expect(response.body.name).to.equal(name);
+                await req.get(url).expect(200);
+            } finally {
+                await ensureDeleted(req, url);
+            }
+        });
+
+        it('should not create a record with a name longer than 100 characters', async () => {
+            await req
+                .post(example.url)
+                .send({ ...example.correct, name: '@portal/' + 'a'.repeat(93) })
+                .expect(422, '✖ Too big: expected string to have <=100 characters\n  → at name');
+        });
+
+        it('should wrap an app with a wrapper that has a name of 100 characters', async () => {
+            const wrapperName = '@portal/' + 'w'.repeat(92);
+            const wrapperUrl = example.url + encodeURIComponent(wrapperName);
+            try {
+                await req
+                    .post(example.url)
+                    .send({ ...example.correct, name: wrapperName, kind: 'wrapper' })
+                    .expect(200);
+                const response = await req
+                    .post(example.url)
+                    .send({ ...example.correct, kind: 'regular', wrappedWith: wrapperName })
+                    .expect(200);
+                expect(response.body.wrappedWith).to.equal(wrapperName);
+            } finally {
+                await ensureDeleted(req, example.url + example.encodedName);
+                await ensureDeleted(req, wrapperUrl);
+            }
+        });
+
         it('should create record with existed enforceDomain', async () => {
             let domainId;
             const templateName = 'templateName';
