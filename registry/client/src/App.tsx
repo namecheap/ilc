@@ -14,6 +14,7 @@ import { settings } from './settings';
 import { sharedLibs } from './sharedLibs';
 import { sharedProps } from './sharedProps';
 import { templates } from './templates';
+import { darkTheme, lightTheme } from './theme';
 import { versioning } from './versioning';
 
 export type ResourcePages = Omit<ResourceProps, 'name'>;
@@ -34,6 +35,8 @@ export function App() {
             dataProvider={dataProvider}
             title="ILC Registry"
             layout={Layout}
+            theme={lightTheme}
+            darkTheme={darkTheme}
             // react-admin would report the host name of the Registry to its authors on every page load
             disableTelemetry
         >

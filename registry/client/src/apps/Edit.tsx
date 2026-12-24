@@ -34,7 +34,7 @@ function InputForm({ mode }: { mode: 'create' | 'edit' }) {
                 )}
                 <SelectInput id="kind" source="kind" choices={APP_KINDS_WITH_WRAPPER} validate={validators.required} />
                 <ReferenceInput source="enforceDomain" reference="router_domains">
-                    <SelectInput id="enforceDomain" resettable optionText="domainName" />
+                    <SelectInput id="enforceDomain" resettable optionText="domainName" emptyText="No specific domain" />
                 </ReferenceInput>
                 <FormDataConsumer>
                     {({ formData }) =>

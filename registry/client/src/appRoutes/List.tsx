@@ -46,6 +46,7 @@ function ListFilter({ routerDomains, context }: ListFilterProps) {
                     source="domainId"
                     label="Domain"
                     optionText="domainName"
+                    emptyText="Any domain"
                     resettable
                     choices={routerDomains}
                 />

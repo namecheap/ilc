@@ -90,6 +90,7 @@ function InputForm({ mode }: { mode: 'create' | 'edit' }) {
                             label="Domain"
                             resettable
                             optionText="domainName"
+                            emptyText="No specific domain"
                             helperText={DOMAIN_HELP}
                         />
                     </ReferenceInput>

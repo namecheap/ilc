@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import type { ResourcePages } from './App';
 import { authProvider } from './authProvider';
 import { dataProvider } from './dataProvider';
+import { darkTheme, lightTheme } from './theme';
 
 export interface ApiRequest {
     method: string;
@@ -130,7 +131,14 @@ export function renderResource(name: string, pages: ResourcePages, route: string
 
     return render(
         <TestMemoryRouter initialEntries={[route]} locationCallback={options.onLocation}>
-            <Admin authProvider={authProvider} dataProvider={dataProvider} layout={BareLayout} store={memoryStore()}>
+            <Admin
+                authProvider={authProvider}
+                dataProvider={dataProvider}
+                layout={BareLayout}
+                store={memoryStore()}
+                theme={lightTheme}
+                darkTheme={darkTheme}
+            >
                 <Resource name={name} {...pages} />
             </Admin>
         </TestMemoryRouter>,

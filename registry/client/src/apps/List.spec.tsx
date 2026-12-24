@@ -52,6 +52,8 @@ describe('AppList', () => {
         renderResource('app', apps, '/app');
 
         await userEvent.click(await screen.findByRole('combobox', { name: 'Domain' }));
+        // The option that clears the filter, next to the one for no domain
+        expect(within(screen.getByRole('listbox')).getByText('Any domain')).toBeInTheDocument();
         await userEvent.click(screen.getByRole('option', { name: 'Non-specified' }));
 
         await waitFor(() => expect(requests.map(filterOf)).toContainEqual({ domainId: 'null' }));
@@ -66,6 +68,30 @@ describe('AppList', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent(
             'Apps that enforce the domain or are used in a slot of its routes',
         );
+    });
+
+    it('hides that explanation while the list of domains is open', async () => {
+        stubApps();
+        renderResource('app', apps, '/app');
+
+        const domain = await screen.findByRole('combobox', { name: 'Domain' });
+        await userEvent.hover(domain);
+        await screen.findByRole('tooltip');
+        await userEvent.click(domain);
+        await userEvent.hover(screen.getByRole('option', { name: 'example.com' }));
+
+        // The page behind an open list is hidden from the accessibility tree, and the hint with it
+        await waitFor(() => expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument());
+        expect(domain).toHaveTextContent('Any domain');
+
+        await userEvent.click(screen.getByRole('option', { name: 'example.com' }));
+        await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+        // The select has the focus back, which opens a tooltip after a delay
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        await userEvent.unhover(domain);
+        await userEvent.hover(domain);
+        expect(await screen.findByRole('tooltip')).toBeInTheDocument();
     });
 
     it('has no domain filter without router domains', async () => {

@@ -33,7 +33,7 @@ export function SettingCreate() {
         <Create redirect={(_resource, _id, data) => getListPath(data?.domainId)}>
             <SimpleForm>
                 <ReferenceInput source="domainId" reference="router_domains">
-                    <SelectInput id="domainId" resettable optionText="domainName" />
+                    <SelectInput id="domainId" resettable optionText="domainName" emptyText="No specific domain" />
                 </ReferenceInput>
                 <ReferenceInput source="key" reference="settings" filter={ALLOWED_FOR_DOMAINS}>
                     <SelectInput

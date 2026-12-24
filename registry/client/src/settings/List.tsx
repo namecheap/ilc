@@ -71,7 +71,13 @@ function getValueText(setting: RaRecord) {
 
 const listFilters = [
     <ReferenceInput key="enforceDomain" alwaysOn source="enforceDomain" reference="router_domains">
-        <SelectInput id="enforceDomain" resettable optionText="domainName" sx={{ minWidth: 220 }} />
+        <SelectInput
+            id="enforceDomain"
+            resettable
+            optionText="domainName"
+            emptyText="Any domain"
+            sx={{ minWidth: 220 }}
+        />
     </ReferenceInput>,
 ];
 
