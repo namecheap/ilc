@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { appNameSchema } from '../../apps/interfaces';
 import { domainAliasSchema } from '../../routerDomains/interfaces';
 
 import type { JSONObject } from '../../util/json';
@@ -43,7 +44,7 @@ export type RouteWithSlotRow = VersionedRecord<
 const slotKinds = ['primary', 'essential', 'regular'] as const;
 
 export const appRouteSlotSchema = z.strictObject({
-    appName: nullAsMissing(z.string().trim().min(1)),
+    appName: nullAsMissing(appNameSchema),
     props: nullAsMissing(jsonObjectSchema.default({})),
     kind: z
         .enum(slotKinds)

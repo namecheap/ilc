@@ -35,7 +35,10 @@ export interface AppRow {
     namespace: string | null;
 }
 
-export const appNameSchema = z.string().trim().min(1);
+/** The length of apps.name, apps.wrappedWith and route_slots.appName in the database */
+export const APP_NAME_MAX_LENGTH = 100;
+
+export const appNameSchema = z.string().trim().min(1).max(APP_NAME_MAX_LENGTH);
 
 export const appParamsSchema = z.strictObject({
     name: appNameSchema,
@@ -79,7 +82,7 @@ const commonApp = {
         withDefault(z.strictObject({ src: urlSchema, timeout: numeric(z.number()) }), null),
     ),
     kind: withDefault(z.enum(appKinds), 'regular'),
-    wrappedWith: withDefault(z.string().trim().min(1), null),
+    wrappedWith: withDefault(appNameSchema, null),
     discoveryMetadata: withDefault(jsonObjectSchema, {}),
     adminNotes: nullAsMissing(z.string().trim().min(1).optional()),
     enforceDomain: withDefault(numeric(z.number()), null),

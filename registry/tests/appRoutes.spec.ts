@@ -179,6 +179,40 @@ describe(`Tests ${example.url}`, () => {
             }
         });
 
+        it('should create a record with a slot for an app that has a name of 100 characters', async () => {
+            const name = '@portal/' + 'a'.repeat(92);
+            const slots = { ncTestRouteSlotName: { appName: name, kind: 'regular' } };
+            let routeId;
+
+            try {
+                await req
+                    .post(example.app.url)
+                    .send({ ...example.app.correct, name })
+                    .expect(200);
+                const response = await req
+                    .post(example.url)
+                    .send({ ...example.correct, slots })
+                    .expect(200);
+                routeId = response.body.id;
+
+                expect(response.body.slots.ncTestRouteSlotName.appName).to.equal(name);
+            } finally {
+                routeId && (await ensureDeleted(req, example.url + routeId));
+                await ensureDeleted(req, example.app.url + encodeURIComponent(name));
+            }
+        });
+
+        it('should not create a record with a slot for an app name longer than 100 characters', async () => {
+            const slots = { ncTestRouteSlotName: { appName: 'a'.repeat(101), kind: 'regular' } };
+            await req
+                .post(example.url)
+                .send({ ...example.correct, slots })
+                .expect(
+                    422,
+                    '✖ Too big: expected string to have <=100 characters\n  → at slots.ncTestRouteSlotName.appName',
+                );
+        });
+
         it('should not create a record with an empty route', async () => {
             await req
                 .post(example.url)

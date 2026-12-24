@@ -379,6 +379,15 @@ describe('Tests /api/v1/config', () => {
                         '✖ Invalid input: expected string, received undefined\n  → at name',
                 });
         });
+        it('should fail on a route slot with an app name longer than 100 characters', async () => {
+            await req
+                .post('/api/v1/config/validate')
+                .send({ ...body, routes: [appRoute('a'.repeat(101))] })
+                .expect(200, {
+                    valid: false,
+                    details: '✖ Too big: expected string to have <=100 characters\n  → at slots.body.appName',
+                });
+        });
         it('should fail on duplicate orderPos', async () => {
             let routeId;
             try {
